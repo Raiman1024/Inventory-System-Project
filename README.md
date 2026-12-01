@@ -2,7 +2,7 @@
 
 A web app for running the daily paperwork of a trading or supply business: stock, purchasing, client orders, deliveries, invoices, payables and collections. It runs on Google Apps Script, keeps its records in Google Sheets and saves its files in Google Drive, so there is no server to host and no database to install.
 
-![Dashboard in dark mode](screenshots/dashboard-dark.jpg)
+**To start using it, see [How to run it](#how-to-run-it).**
 
 ## Features
 
@@ -50,20 +50,6 @@ A web app for running the daily paperwork of a trading or supply business: stock
 | Archive Engine | Moves completed records to archive tabs and saves a CSV copy in Drive |
 | Maintenance mode | Pauses the app for everyone except Admins |
 
-## Screenshots
-
-| Sign in | Light mode |
-|---|---|
-| ![Sign-in screen](screenshots/sign-in.jpg) | ![Dashboard in light mode](screenshots/dashboard-light.jpg) |
-
-| Client purchase orders | Create a delivery receipt |
-|---|---|
-| ![Client purchase orders](screenshots/client-purchase-orders.jpg) | ![Delivery receipt form with live preview](screenshots/create-delivery-receipt.jpg) |
-
-![Sales invoice form with live preview](screenshots/create-sales-invoice.jpg)
-
-All names and numbers in the screenshots are made-up sample data.
-
 ## How it works
 
 ```
@@ -87,35 +73,86 @@ Apps Script (Code.gs) ----> Google Sheets   records, 28 tabs
 | `Code.gs` | Server code: sign-in, records, uploads, documents and archiving |
 | `Index.html` | The whole interface: pages, styles and browser code |
 | `templates/` | Excel templates for the delivery receipt and the sales invoice |
-| `screenshots/` | Images used in this README |
 
-## Setup
+## How to run it
 
-You need a Google account. Use one that can edit both the spreadsheet and the Drive folder below.
+The app runs on Google's servers, so there is nothing to install. Opening `Index.html` on your computer won't work, because the page needs Apps Script to reach the records.
 
-1. **Create a blank Google Sheet** for the records and a **Google Drive folder** for the files.
-2. **Create a project** at [script.google.com](https://script.google.com).
-3. Paste `Code.gs` into `Code.gs`. Add an HTML file named exactly `Index` and paste `Index.html` into it.
-4. **Set your links** at the top of `Code.gs`:
+### What you need
+
+- A Google account that can edit both the spreadsheet and the Drive folder below
+- A web browser
+- The files in this repository (**Code > Download ZIP**)
+
+### 1. Prepare Google Drive
+
+1. Create a blank **Google Sheet**. It will hold the records.
+2. Create a **Drive folder**. It will hold the uploads and generated files.
+3. Upload both files from `templates/` into that folder. Keep them as `.xlsx`, with the same names:
+   - `DR SAMPLE FILE ALIGNMENT.xlsx`
+   - `SALES INVOICE FOR MULTIPLE D.R. FORMAT.xlsx`
+
+### 2. Add the code
+
+1. Go to [script.google.com](https://script.google.com) and select **New project**.
+2. Open `Code.gs`, delete what is there, and paste in this repository's `Code.gs`.
+3. Select **+ > HTML**, name the file `Index`, delete what is there, and paste in `Index.html`.
+4. At the top of `Code.gs`, paste your two links between the quotes:
 
    ```js
    const MAIN_SPREADSHEET_LINK = "your spreadsheet link";
    const MAIN_DRIVE_FOLDER_LINK = "your Drive folder link";
    ```
 
-5. **Upload the two templates** to the Drive folder without converting them to Google Sheets. Keep their names:
-   - `DR SAMPLE FILE ALIGNMENT.xlsx`
-   - `SALES INVOICE FOR MULTIPLE D.R. FORMAT.xlsx`
-6. In the editor, run `setupSpreadsheet` once and allow the permissions. It adds all 28 tabs and never deletes anything.
-7. **Deploy > New deployment > Web app.** Set **Execute as** to *Me*, and choose who can open it.
-8. Open the app link and create your account.
-9. In the spreadsheet's **Registration** tab, change your **Designation** to `Admin`, then sign in again.
+5. Save.
 
-**Optional:** run `installPayablesStatusDailyTrigger` once to update payables every morning at about 6 AM.
+### 3. Set up the spreadsheet
 
-### Updating
+1. In the editor's toolbar, choose `setupSpreadsheet` and select **Run**.
+2. Allow the permissions. If Google says it hasn't verified the app, select **Advanced**, then **Go to** your project.
+3. Check the spreadsheet. It should now have 28 tabs. Running this again never deletes anything.
 
-Paste the new code, save, then go to **Deploy > Manage deployments > Edit > New version > Deploy**. The app link stays the same.
+### 4. Deploy
+
+1. Select **Deploy > New deployment**, then choose **Web app** as the type.
+2. Set **Execute as** to *Me*.
+3. Set **Who has access** to the people who will use it. *Anyone* lets people open the sign-in page without a Google account.
+4. Select **Deploy** and copy the **Web app** link. This is the app.
+
+### 5. Sign in as the first Admin
+
+1. Open the app link and select **Create an account**.
+2. In the spreadsheet's **Registration** tab, change your **Designation** to `Admin`.
+3. Sign in. You now see every module.
+4. When other people create their accounts, give them their modules in **Access Management**.
+
+### 6. Start using it
+
+1. Add your clients, suppliers and items first. The other forms pick from them.
+2. Record incoming items in **Stock In**.
+3. Create purchase requests, purchase orders and client P.O.s as they come.
+
+**Optional:** in the editor, run `installPayablesStatusDailyTrigger` once to update payables every morning at about 6 AM.
+
+### Try a change before going live
+
+Select **Deploy > Test deployments** and open the link ending in `/dev`. It always runs the last saved code, and only people who can edit the project can open it. It uses the same spreadsheet and folder as the live app, so what you save there is real.
+
+### Put an update live
+
+Save the new code, then go to **Deploy > Manage deployments > Edit > New version > Deploy**. The app link stays the same. Refresh the page with Ctrl + F5.
+
+### If something goes wrong
+
+| Message or problem | What to do |
+|---|---|
+| *No spreadsheet is set up yet* | Fill in `MAIN_SPREADSHEET_LINK` in `Code.gs` |
+| *No Google Drive folder is set up yet* | Fill in `MAIN_DRIVE_FOLDER_LINK` in `Code.gs` |
+| *Could not load the D.R. template file* or *Sales Invoice template file* | Check that the template is in the Drive folder, is still `.xlsx` and has the right name |
+| *The archive copy could not be saved in Google Drive* | Give the account that deployed the app Editor access to the Drive folder |
+| *Your sign-in has expired* | Log out and sign in again. A sign-in lasts 12 hours |
+| You see only the Dashboard | An Admin has to give your account its modules |
+| The app still shows the old version | Deploy a **New version**, then press Ctrl + F5 |
 
 ## Settings
 
